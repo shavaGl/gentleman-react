@@ -1,54 +1,24 @@
-import { useCallback, useEffect, useState } from 'react'
 import './App.css'
+import { useFetch } from './hooks/useFetch';
 
+const url = "https://jsonplaceholder.typicode.com/posts";
+
+interface Data {
+  name: string;
+  lastName: string;
+  age: number;
+}
 
 function App() {
-  const [data, setData] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
 
-  const consoleLoader = (loadingValue: boolean) => {
-    setLoading(loadingValue)
-    console.info(loading)
-  }
-
-  const fetchData = useCallback(
-    async () => {
-      consoleLoader(true)
-      try {
-        const response = await fetch('https://jsonplaceholder.typicode.com/posts')
-        if (!response.ok) {
-          throw new Error(`Error al obtener los datos`)
-        }
-        const jsonData = await response.json()
-
-        setData(jsonData)
-      } catch (err) {
-        setError(err as string)
-      } finally {
-        consoleLoader(false)
-      }
-    },
-    [consoleLoader]
-
-
-  )
-
-  // comunicaciones con un endpoint - entidad externa al componente
-  // operaciones asyn
-  // parametros de entrada
-
-  // syn con entidades externas---
-  useEffect(() => {
-    fetchData()
-  }, [])
+  const { data, error, loading } = useFetch<Data>(url);
 
   if (loading) {
     return <div>Cargando...</div>
 
   }
   if (error) {
-    return <div>UPS! hay un error: {error}</div>
+    return <div>UPS! hay un error: {error.message}</div>
   }
   return (
     <div>{JSON.stringify(data)}</div>
