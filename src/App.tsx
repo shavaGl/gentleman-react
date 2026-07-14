@@ -1,26 +1,59 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './App.css'
-import { Button } from './Components/';
 
 
 function App() {
-  const [count, setCount] = useState(0)
-  const [name, setName] = useState("Alan")
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
-  const countMore = () => {
-    setCount((count) => count + 1);
+  const consoleLoader = (loadingValue: boolean) => {
+    setLoading(loadingValue)
+    console.info(loading)
   }
-  const changeName = () => {
-    setName("Gentleman")
+
+  const fetchData = useCallback(
+    async () => {
+      consoleLoader(true)
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/posts')
+        if (!response.ok) {
+          throw new Error(`Error al obtener los datos`)
+        }
+        const jsonData = await response.json()
+
+        setData(jsonData)
+      } catch (err) {
+        setError(err as string)
+      } finally {
+        consoleLoader(false)
+      }
+    },
+    [consoleLoader]
+
+
+  )
+
+  // comunicaciones con un endpoint - entidad externa al componente
+  // operaciones asyn
+  // parametros de entrada
+
+  // syn con entidades externas---
+  useEffect(() => {
+    fetchData()
+  }, [])
+
+  if (loading) {
+    return <div>Cargando...</div>
+
+  }
+  if (error) {
+    return <div>UPS! hay un error: {error}</div>
   }
   return (
-    <>
-      <Button label={`Count is ${count}`} parentMethod={countMore} />
-      <p>{name}</p>
-      <Button label={`Change Name`} parentMethod={changeName} />
-
-    </>
+    <div>{JSON.stringify(data)}</div>
   )
+
 }
 
 export default App
