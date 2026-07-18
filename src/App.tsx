@@ -1,29 +1,19 @@
 import './App.css'
-import { useFetch } from './hooks/useFetch';
-
-const url = "https://jsonplaceholder.typicode.com/posts";
-
-interface Data {
-  name: string;
-  lastName: string;
-  age: number;
-}
+import { Button, ColorRed } from './Components'
 
 function App() {
 
-  const { data, error, loading } = useFetch<Data>(url);
-
-  if (loading) {
-    return <div>Cargando...</div>
-
+  const handleCilck = () => {
+    console.log("uy me clickio todo")
   }
-  if (error) {
-    return <div>UPS! hay un error: {error.message}</div>
-  }
+
+
   return (
-    <div>{JSON.stringify(data)}</div>
+    <>
+      <ColorRed><Button parentMethod={handleCilck}>Mi boton rojo</Button></ColorRed>
+      <Button parentMethod={handleCilck}>Mi boton normal</Button>
+    </>
   )
-
 }
 
 export default App
